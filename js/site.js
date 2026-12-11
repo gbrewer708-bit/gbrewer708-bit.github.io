@@ -2,7 +2,7 @@
    Every button only opens the visitor's own phone, Messages or Mail app. */
 (function(){
   var PHONE = "+19163028443";
-  var EMAIL = "gbrewer@futureford.com";
+  var EMAIL = "gbrewer708@gmail.com";
   function $(id){ return document.getElementById(id); }
   function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
   function sms(body){ return "sms:" + PHONE + "?&body=" + encodeURIComponent(body); }
