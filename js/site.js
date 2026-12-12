@@ -147,3 +147,18 @@
   document.getElementById("textDlgClose").addEventListener("click", function(){ dlg.close(); });
   dlg.addEventListener("click", function(ev){ if(ev.target === dlg) dlg.close(); });
 })();
+
+/* Reviews swipe sideways on phones. Only then is the row a keyboard stop. */
+(function(){
+  var row = document.getElementById("reviewList");
+  if(!row) return;
+  function sync(){
+    if(row.scrollWidth > row.clientWidth + 4){
+      row.setAttribute("tabindex","0"); row.setAttribute("role","region");
+      row.setAttribute("aria-label","Customer reviews, swipe for more");
+    } else {
+      row.removeAttribute("tabindex"); row.removeAttribute("role"); row.removeAttribute("aria-label");
+    }
+  }
+  sync(); window.addEventListener("resize", sync);
+})();
