@@ -173,7 +173,6 @@ footer{padding:34px 0 20px;color:var(--muted);font-size:.92rem}
 /* Sticky contact bar */
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--navy);border-top:3px solid var(--gold);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
 .sticky .btn{flex:1;min-height:52px}
-.sticky .btn-text{background:#fff;color:var(--navy)}
 @media(min-width:860px){.sticky{justify-content:center}.sticky .btn{flex:0 1 260px}body{padding-bottom:78px}}
 
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
@@ -196,7 +195,6 @@ footer{padding:34px 0 20px;color:var(--muted);font-size:.92rem}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .b .btn-call{box-shadow:0 5px 0 #a83e04}
 .b .btn-text{box-shadow:0 5px 0 #063a75}
-.b .sticky .btn-text{box-shadow:none}
 .b .kicker{display:inline-block;background:var(--navy);color:#fff;padding:6px 14px;border-radius:999px;transform:rotate(-1.2deg);box-shadow:3px 3px 0 rgba(11,29,58,.25);margin-bottom:12px}
 .b .prop:nth-child(odd){transform:rotate(-.6deg)}
 .b .prop:nth-child(even){transform:rotate(.6deg)}
@@ -284,3 +282,8 @@ h1,h2,h3,.out .big,.btn{overflow-wrap:break-word}
 .two > *,.hero-grid > *,.tool{min-width:0}
 .insta > *,.hero-grid > div:first-child > *{min-width:0}
 .insta .btn,.hero-ctas .btn{overflow-wrap:anywhere}
+
+/* One job, one color: Text is the orange primary, Call is the light secondary */
+/* Long handles and emails wrap on very small screens with large text */
+.foot > *{min-width:0}
+.foot a,.insta a{overflow-wrap:anywhere}
