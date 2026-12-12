@@ -1,5 +1,6 @@
 /* Grant's Guarantee site scripts. Nothing is stored or sent from this page.
-   Every button only opens the visitor's own phone, Messages or Mail app. */
+   Buttons only open the visitor's own phone, Messages or Mail app. On a
+   computer, Text buttons show the number, a QR code and the message to copy. */
 (function(){
   var PHONE = "+19163028443";
   var EMAIL = "gbrewer708@gmail.com";
@@ -108,4 +109,41 @@
       }, 700);
     });
   });
+})();
+
+/* Text buttons on a computer. Most desktops have no app for sms: links, so the
+   click would do nothing. Show the number, a QR code that starts the text on
+   a phone, and the prepared message to copy. Phones and tablets are untouched. */
+(function(){
+  var dlg = document.getElementById("textDlg");
+  if(!dlg || typeof dlg.showModal !== "function" || !window.matchMedia) return;
+  if(window.self !== window.top) return;
+  if(!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  var NUM = "916-302-8443";
+  var msgWrap = document.getElementById("textDlgMsgWrap"), msg = document.getElementById("textDlgMsg");
+  var copyMsg = document.getElementById("textDlgCopyMsg"), status = document.getElementById("textDlgStatus");
+  var open = document.getElementById("textDlgOpen");
+  function copy(text, done){
+    function ok(){ status.textContent = done; }
+    function manual(){ status.textContent = "Copy did not work here. Select the text and copy it by hand."; }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok, manual); }
+    else { manual(); }
+  }
+  document.addEventListener("click", function(ev){
+    var a = ev.target.closest ? ev.target.closest('a[href^="sms:"]') : null;
+    if(!a || a === open) return;
+    ev.preventDefault();
+    var href = a.getAttribute("href"), i = href.indexOf("body="), body = "";
+    if(i > -1){ try{ body = decodeURIComponent(href.slice(i + 5)); }catch(e){ body = ""; } }
+    body = body.replace(/\s+$/, "");
+    msg.textContent = body;
+    msgWrap.hidden = !body; copyMsg.hidden = !body;
+    open.setAttribute("href", href);
+    status.textContent = "";
+    dlg.showModal();
+  });
+  document.getElementById("textDlgCopyNum").addEventListener("click", function(){ copy(NUM, "Number copied: " + NUM); });
+  copyMsg.addEventListener("click", function(){ copy(msg.textContent, "Message copied. Paste it into a text to " + NUM + "."); });
+  document.getElementById("textDlgClose").addEventListener("click", function(){ dlg.close(); });
+  dlg.addEventListener("click", function(ev){ if(ev.target === dlg) dlg.close(); });
 })();

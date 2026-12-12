@@ -225,15 +225,47 @@ footer{padding:34px 0 20px;color:var(--muted);font-size:.92rem}
   /* Sticky bar and top bar already carry Call */
   .hero-ctas .hero-call{display:none}
 }
-/* Review line under the hero */
-.quote-strip{padding:22px 0 14px}
-.quote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:14px 18px;color:var(--ink);text-decoration:none;min-height:48px}
-.quote-text{font-weight:800}
-.quote-by{color:var(--muted);font-size:.88rem;font-weight:600}
-.quote:hover .quote-by{text-decoration:underline}
 /* Contact form buttons: full width on phones, side by side when there is room */
 .lead-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .lead-btns .btn{flex:1 1 100%}
 @media(min-width:560px){.lead-btns .btn{flex:1 1 0}}
 @media(max-width:419px){.top .brand{font-size:1.06rem;letter-spacing:.04em}}
 @media(max-width:374px){.top .brand{font-size:.92rem;letter-spacing:.02em;gap:6px}.top .btn{padding:8px 11px;font-size:.86rem}}
+
+
+/* ===== Review fixes, Dec 11 2026 ===== */
+/* Phones: photo of Grant right under the headline, before the paragraph */
+@media(max-width:879px){
+  .hero-grid{gap:0;padding-top:22px;padding-bottom:34px}
+  .hero-grid > div:first-child{display:contents}
+  .hero-script{order:1}
+  .hero h1{order:2}
+  .hero-photo{order:3;margin-top:22px;max-width:520px}
+  .hero .sub{order:4;margin-top:22px}
+  .hero-ctas{order:5}
+  .hero-meta{order:6}
+  .hero-photo .main{aspect-ratio:4/3;object-position:center 66%}
+  .hero h1{font-size:clamp(2.2rem,10vw,3.4rem)}
+}
+/* Phones: reviews swipe sideways so they sit high on the page without a long scroll */
+@media(max-width:759px){
+  .reviews{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:20px -18px 0;padding:0 18px 10px;scroll-padding-left:18px}
+  .review{flex:0 0 86%;scroll-snap-align:start}
+}
+/* Desktop helper for Text buttons */
+.textdlg{border:0;border-radius:20px;padding:26px;max-width:400px;width:calc(100% - 32px);background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45);text-align:center;border-top:6px solid var(--gold)}
+.textdlg::backdrop{background:rgba(6,14,28,.72)}
+.textdlg h2{font-size:1.9rem}
+.textdlg img{margin:14px auto 6px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.textdlg-num{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:2.2rem;letter-spacing:.03em;margin:4px 0 10px;line-height:1}
+.textdlg-msg{text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:.92rem}
+.textdlg-msg p{margin:4px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.textdlg-btns{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.textdlg-btns .btn{flex:1 1 150px}
+.textdlg .btn-block{margin-top:10px}
+.textdlg [hidden]{display:none}
+/* Two customer photos for now: keep them side by side at every width */
+@media(min-width:760px){
+  .gallery{grid-template-columns:1fr 1fr}
+  .gallery img{aspect-ratio:3/2;object-position:center 85%}
+}
