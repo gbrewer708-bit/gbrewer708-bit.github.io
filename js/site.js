@@ -9,20 +9,46 @@
   function sms(body){ return "sms:" + PHONE + "?&body=" + encodeURIComponent(body); }
   function pct(v){ return (+v).toFixed(2).replace(/\.?0+$/,"") + "%"; }
 
-  /* Finder quiz. The first rule whose keyword appears in the answers wins. */
+  /* Finder quiz. Seats and budget overrule the "use" answer, so a match never
+     contradicts what the shopper said they need or can spend. Models only, no
+     prices: Grant confirms what is on the lot. */
   var state = {use:"", seats:"", budget:""};
-  var recs = [
-    {k:"Luxury",   rec:"Lincoln Navigator / Aviator", why:"Luxury and room for everyone. Ask Grant what Lincoln has on the lot."},
-    {k:"Work",     rec:"Ford F-150 (or Super Duty)",  why:"Built for towing and hauling. Tell Grant your trailer weight and he will spec the right truck."},
-    {k:"Off-road", rec:"Ford Bronco",                 why:"Removable top, real 4x4 hardware, and Roseville is about an hour from the trails."},
-    {k:"Fun",      rec:"Ford Mustang GT / Mach-E",    why:"Performance without the premium brand price tag."},
-    {k:"3 rows",   rec:"Ford Explorer / Expedition",  why:"Three rows and family ready."},
-    {k:"",         rec:"Ford F-150 / Explorer",       why:"Grant's two most versatile picks. He will narrow it down by text in minutes."}
-  ];
+  function has(v, k){ return v.indexOf(k) > -1; }
+  function pickRec(){
+    var u = state.use, s = state.seats, b = state.budget;
+    var lux = has(u,"Luxury") || (has(b,"luxury") && !u), work = has(u,"Work"), off = has(u,"Off-road"), fun = has(u,"Fun");
+    var low = has(b,"Under"), mid = has(b,"$35k to"), three = has(s,"3 rows"), sporty = has(s,"sporty");
+    if(three){
+      if(low && lux) return {rec:"Pre-owned Lincoln", why:"Three rows of Lincoln at that budget usually means pre-owned. Grant will check what is on the lot."};
+      if(low) return {rec:"Pre-owned Ford Explorer", why:"Three rows at that budget usually means pre-owned. Grant will check what is on the lot."};
+      if(lux) return {rec:"Lincoln Aviator / Navigator", why:"Three rows with the full Lincoln treatment."};
+      if(work) return {rec:"Ford Expedition", why:"Three rows and real towing. Tell Grant your trailer weight."};
+      return {rec:"Ford Explorer / Expedition", why:"Three rows and family ready."};
+    }
+    if(lux){
+      if(low) return {rec:"Pre-owned Lincoln", why:"At that budget Lincoln usually means pre-owned. Grant will check what is on the lot."};
+      if(mid) return {rec:"Lincoln Corsair / Nautilus", why:"Quiet, loaded, and sized for five."};
+      if(has(b,"$55k to")) return {rec:"Lincoln Nautilus / Aviator", why:"More room and more features. Ask Grant what Lincoln has on the lot."};
+      return {rec:"Lincoln Navigator / Aviator", why:"Luxury and room for everyone. Ask Grant what Lincoln has on the lot."};
+    }
+    if(work){
+      if(low) return {rec:"Ford Maverick / Ranger", why:"Smaller trucks that still work. Grant will confirm what fits the budget."};
+      return {rec:"Ford F-150 (or Super Duty)", why:"Built for towing and hauling. Tell Grant your trailer weight and he will spec the right truck."};
+    }
+    if(off){
+      if(low) return {rec:"Ford Bronco Sport", why:"Trail ready and easier on the budget. Grant will confirm what is available."};
+      return {rec:"Ford Bronco", why:"Removable top, real 4x4 hardware, and Roseville is about an hour from the trails."};
+    }
+    if(fun || sporty){
+      if(low) return {rec:"Ford Mustang EcoBoost", why:"The fun one, easier on the budget. Grant will confirm what is available."};
+      return {rec:"Ford Mustang GT / Mach-E", why:"Performance without the premium brand price tag."};
+    }
+    if(low) return {rec:"Ford Escape / Bronco Sport", why:"Everyday SUVs that are easier on the budget. Grant will confirm what is available."};
+    if(has(u,"Family")) return {rec:"Ford Explorer / Escape", why:"Family ready, with room to grow."};
+    return {rec:"Ford F-150 / Explorer", why:"Grant's two most versatile picks. He will narrow it down by text in minutes."};
+  }
   function updateFinder(){
-    var hay = state.use + " " + state.seats + " " + state.budget;
-    var pick = recs[recs.length-1];
-    for(var i=0;i<recs.length;i++){ if(recs[i].k && hay.indexOf(recs[i].k) > -1){ pick = recs[i]; break; } }
+    var pick = pickRec();
     var any = state.use || state.seats || state.budget;
     if(any){
       $("finderRec").textContent = pick.rec;
@@ -52,7 +78,11 @@
   /* Payment estimator */
   var price=$("price"), down=$("down"), term=$("term"), apr=$("apr"), tax=$("tax");
   function calc(){
-    var P=+price.value, D=+down.value, n=+term.value, r=(+apr.value)/100/12, t=(+tax.value)/100;
+    var P=+price.value, n=+term.value, r=(+apr.value)/100/12, t=(+tax.value)/100;
+    /* Down payment can't exceed the price */
+    var maxD = Math.min(40000, Math.floor(P/500)*500);
+    down.max = maxD; if(+down.value > maxD) down.value = maxD;
+    var D=+down.value;
     var taxAmt = P*t;
     var loan = Math.max(P + taxAmt - D, 0), pay;
     if(r === 0){ pay = n ? loan/n : 0; } else { pay = loan * r / (1 - Math.pow(1+r,-n)); }
