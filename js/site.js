@@ -2,7 +2,7 @@
    Buttons only open the visitor's own phone, Messages or Mail app. On a
    computer, Text buttons show the number, a QR code and the message to copy. */
 (function(){
-  var PHONE = "+19163028443";
+  var PHONE = "+19165054187";
   var EMAIL = "gbrewer708@gmail.com";
   function $(id){ return document.getElementById(id); }
   function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
@@ -149,7 +149,7 @@
   if(!dlg || typeof dlg.showModal !== "function" || !window.matchMedia) return;
   if(window.self !== window.top) return;
   if(!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  var NUM = "916-302-8443";
+  var NUM = "916-505-4187";
   var msgWrap = document.getElementById("textDlgMsgWrap"), msg = document.getElementById("textDlgMsg");
   var copyMsg = document.getElementById("textDlgCopyMsg"), status = document.getElementById("textDlgStatus");
   var open = document.getElementById("textDlgOpen");
