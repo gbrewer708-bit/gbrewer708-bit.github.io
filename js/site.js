@@ -48,6 +48,7 @@
     return {rec:"Ford F-150 / Explorer", why:"Grant's two most versatile picks. He will narrow it down by text in minutes."};
   }
   function updateFinder(){
+    if(!$("finderSms")) return;
     var pick = pickRec();
     var any = state.use || state.seats || state.budget;
     if(any){
@@ -75,8 +76,10 @@
     });
   });
 
-  /* Payment estimator */
+  /* Payment estimator. Each tool below skips itself on a page that does not have it. */
+  (function(){
   var price=$("price"), down=$("down"), term=$("term"), apr=$("apr"), tax=$("tax");
+  if(!price || !down || !term || !apr || !tax) return;
   function calc(){
     var P=+price.value, n=+term.value, r=(+apr.value)/100/12, t=(+tax.value)/100;
     /* Down payment can't exceed the price */
@@ -97,9 +100,12 @@
   }
   [price,down,term,apr,tax].forEach(function(el){ el.addEventListener("input",calc); el.addEventListener("change",calc); });
   calc();
+  })();
 
   /* Lead form builds a text or an email in the visitor's own app */
+  (function(){
   var fields = ["fName","fVehicle","fBudget","fTrade","fWhen","fNotes"];
+  if(!$("leadSms") || !$("leadMail") || !fields.every(function(id){ return $(id); })) return;
   function leadBody(){
     var v = {}; fields.forEach(function(id){ v[id] = $(id).value.trim(); });
     var lines = ["Hi Grant, I'm shopping through your website."];
@@ -119,6 +125,7 @@
   }
   fields.forEach(function(id){ $(id).addEventListener("input",leadUpdate); $(id).addEventListener("change",leadUpdate); });
   leadUpdate();
+  })();
 })();
 
 /* Contact hand-off. This page is often opened inside an in-app browser
