@@ -80,6 +80,9 @@
   (function(){
   var price=$("price"), down=$("down"), term=$("term"), apr=$("apr"), tax=$("tax");
   if(!price || !down || !term || !apr || !tax) return;
+  /* The page never suggests a rate. The APR slider starts unset, and the payment
+     is shown before interest until the visitor moves it. */
+  var aprSet = false;
   function calc(){
     var P=+price.value, n=+term.value, r=(+apr.value)/100/12, t=(+tax.value)/100;
     /* Down payment can't exceed the price */
@@ -89,18 +92,20 @@
     var taxAmt = P*t;
     var loan = Math.max(P + taxAmt - D, 0), pay;
     if(r === 0){ pay = n ? loan/n : 0; } else { pay = loan * r / (1 - Math.pow(1+r,-n)); }
-    var aprTxt = (+apr.value).toFixed(1) + "%";
+    var aprTxt = aprSet ? (+apr.value).toFixed(1) + "%" : "Set your rate";
     $("priceVal").textContent = money(P);
     $("taxVal").textContent = pct(tax.value) + " (" + money(taxAmt) + ")";
     $("downVal").textContent = money(D);
     $("aprVal").textContent = aprTxt;
     /* Screen readers hear "$45,000" and "7.9%", not the raw slider numbers */
     price.setAttribute("aria-valuetext", money(P)); down.setAttribute("aria-valuetext", money(D));
-    tax.setAttribute("aria-valuetext", pct(tax.value)); apr.setAttribute("aria-valuetext", aprTxt);
+    tax.setAttribute("aria-valuetext", pct(tax.value)); apr.setAttribute("aria-valuetext", aprSet ? aprTxt : "Not set");
     $("payOut").textContent = money(pay) + "/mo";
-    $("payDetail").textContent = money(P) + " price + " + money(taxAmt) + " est. tax, title, licensing & fees (" + pct(tax.value) + ") · " + money(loan) + " financed · " + n + " months · " + aprTxt + " APR";
-    $("paySms").href = sms("Hi Grant, I ran the payment estimator on your site: " + money(P) + " vehicle + " + money(taxAmt) + " estimated tax, title, licensing and fees (" + pct(tax.value) + "), " + money(D) + " down, " + n + " months at " + aprTxt + " = about " + money(pay) + "/mo. Can you give me the real number?");
+    $("payDetail").textContent = money(P) + " price + " + money(taxAmt) + " est. tax, title, licensing & fees (" + pct(tax.value) + ") · " + money(loan) + " financed · " + n + " months · " + (aprSet ? aprTxt + " APR" : "before interest, set your APR above");
+    $("paySms").href = sms("Hi Grant, I ran the payment estimator on your site: " + money(P) + " vehicle + " + money(taxAmt) + " estimated tax, title, licensing and fees (" + pct(tax.value) + "), " + money(D) + " down, " + n + " months" + (aprSet ? " at " + aprTxt : ", before interest") + " = about " + money(pay) + "/mo. Can you give me the real number?");
   }
+  function touched(){ aprSet = true; }
+  apr.addEventListener("input",touched); apr.addEventListener("change",touched);
   [price,down,term,apr,tax].forEach(function(el){ el.addEventListener("input",calc); el.addEventListener("change",calc); });
   calc();
   })();
