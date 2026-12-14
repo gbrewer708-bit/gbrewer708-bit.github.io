@@ -106,8 +106,8 @@
     if(v.fName) lines.push("Name: " + v.fName);
     if(v.fVehicle) lines.push("Vehicle I want: " + v.fVehicle);
     if(v.fBudget) lines.push("Budget / payment target: " + v.fBudget);
-    lines.push("Trade-in: " + v.fTrade);
-    lines.push("Timeline: " + v.fWhen);
+    if(v.fTrade) lines.push("Trade-in: " + v.fTrade);
+    if(v.fWhen) lines.push("Timeline: " + v.fWhen);
     if(v.fNotes) lines.push("Notes: " + v.fNotes);
     return lines.join("\n");
   }
