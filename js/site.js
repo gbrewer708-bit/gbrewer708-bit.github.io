@@ -151,9 +151,10 @@
   });
 })();
 
-/* Text buttons on a computer. Most desktops have no app for sms: links, so the
-   click would do nothing. Show the number, a QR code that starts the text on
-   a phone, and the prepared message to copy. Phones and tablets are untouched. */
+/* Text and Call buttons on a computer. Most desktops have no app for sms: or
+   tel: links, so the click would do nothing. Show the number, a QR code that
+   starts the text or the call on a phone, and for a text the prepared message
+   to copy. Phones and tablets are untouched. */
 (function(){
   var dlg = document.getElementById("textDlg");
   if(!dlg || typeof dlg.showModal !== "function" || !window.matchMedia) return;
@@ -163,6 +164,16 @@
   var msgWrap = document.getElementById("textDlgMsgWrap"), msg = document.getElementById("textDlgMsg");
   var copyMsg = document.getElementById("textDlgCopyMsg"), status = document.getElementById("textDlgStatus");
   var open = document.getElementById("textDlgOpen");
+  var title = document.getElementById("textDlgTitle"), intro = document.getElementById("textDlgIntro");
+  var qr = document.getElementById("textDlgQr"), openWrap = document.getElementById("textDlgOpenWrap");
+  var callLink = document.getElementById("textDlgCall");
+  if(!title || !intro || !qr || !openWrap || !callLink) return;
+  var MODES = {
+    text: { title: "Text Grant from your phone", intro: "Point your phone camera at this code and it starts the text for you. Or text the number below.",
+            src: "images/text-grant-qr.svg", alt: "QR code that starts a text message to Grant at " + NUM, link: "Call instead" },
+    call: { title: "Call Grant from your phone", intro: "Point your phone camera at this code and it dials Grant for you. Or call the number below.",
+            src: "images/call-grant-qr.svg", alt: "QR code that calls Grant at " + NUM, link: "Call from this computer" }
+  };
   function copy(text, done){
     function ok(){ status.textContent = done; }
     function manual(){ status.textContent = "Copy did not work here. Select the text and copy it by hand."; }
@@ -170,15 +181,19 @@
     else { manual(); }
   }
   document.addEventListener("click", function(ev){
-    var a = ev.target.closest ? ev.target.closest('a[href^="sms:"]') : null;
-    if(!a || a === open) return;
+    var a = ev.target.closest ? ev.target.closest('a[href^="sms:"], a[href^="tel:"]') : null;
+    if(!a || dlg.contains(a)) return;
     ev.preventDefault();
-    var href = a.getAttribute("href"), i = href.indexOf("body="), body = "";
-    if(i > -1){ try{ body = decodeURIComponent(href.slice(i + 5)); }catch(e){ body = ""; } }
+    var href = a.getAttribute("href"), isCall = href.indexOf("tel:") === 0, m = isCall ? MODES.call : MODES.text;
+    var i = href.indexOf("body="), body = "";
+    if(!isCall && i > -1){ try{ body = decodeURIComponent(href.slice(i + 5)); }catch(e){ body = ""; } }
     body = body.replace(/\s+$/, "");
+    title.textContent = m.title; intro.textContent = m.intro;
+    qr.setAttribute("src", m.src); qr.setAttribute("alt", m.alt);
+    callLink.textContent = m.link; openWrap.hidden = isCall;
     msg.textContent = body;
     msgWrap.hidden = !body; copyMsg.hidden = !body;
-    open.setAttribute("href", href);
+    if(!isCall) open.setAttribute("href", href);
     status.textContent = "";
     dlg.showModal();
   });

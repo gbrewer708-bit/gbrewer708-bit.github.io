@@ -324,15 +324,15 @@
 
 <dialog class="textdlg" id="textDlg" aria-labelledby="textDlgTitle">
   <h2 id="textDlgTitle">Text Grant from your phone</h2>
-  <p>Point your phone camera at this code and it starts the text for you. Or text the number below.</p>
-  <img src="images/text-grant-qr.svg" width="180" height="180" alt="QR code that starts a text message to Grant at 916-505-4187">
+  <p id="textDlgIntro">Point your phone camera at this code and it starts the text for you. Or text the number below.</p>
+  <img id="textDlgQr" src="images/text-grant-qr.svg" width="180" height="180" alt="QR code that starts a text message to Grant at 916-505-4187">
   <p class="textdlg-num">916-505-4187</p>
   <div class="textdlg-msg" id="textDlgMsgWrap"><b>Your message</b><p id="textDlgMsg"></p></div>
   <div class="textdlg-btns">
     <button type="button" class="btn btn-call" id="textDlgCopyNum">Copy number</button>
     <button type="button" class="btn btn-ghost" id="textDlgCopyMsg">Copy message</button>
   </div>
-  <p class="note"><a id="textDlgOpen" href="sms:+19165054187">Open Messages on this computer</a> · <a href="tel:+19165054187">Call instead</a></p>
+  <p class="note"><span id="textDlgOpenWrap"><a id="textDlgOpen" href="sms:+19165054187">Open Messages on this computer</a> · </span><a id="textDlgCall" href="tel:+19165054187">Call instead</a></p>
   <p class="note" id="textDlgStatus" aria-live="polite"></p>
   <button type="button" class="btn btn-ghost btn-block" id="textDlgClose">Close</button>
 </dialog>
