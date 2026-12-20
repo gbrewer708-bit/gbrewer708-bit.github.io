@@ -296,3 +296,5 @@ h1,h2,h3,.out .big,.btn{overflow-wrap:break-word}
 }
 /* Hero card is text only now */
 .hero-card{padding:14px 16px}
+/* Reviews page: a full list that scrolls down the page, not the sideways row used on the home page */
+@media(max-width:759px){.reviews.reviews-list{display:grid;overflow:visible;margin:20px 0 0;padding:0}.reviews-list .review{flex:none}}
