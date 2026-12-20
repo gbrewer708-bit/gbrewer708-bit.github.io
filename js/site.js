@@ -1,6 +1,8 @@
-/* Grant's Guarantee site scripts. Nothing is stored or sent from this page.
-   Buttons only open the visitor's own phone, Messages or Mail app. On a
-   computer, Text buttons show the number, a QR code and the message to copy. */
+/* Grant's Guarantee site scripts. What a visitor types is never saved or sent
+   by this page. Buttons only open the visitor's own phone, Messages or Mail
+   app. On a computer, Text buttons show the number, a QR code and the message
+   to copy. Google Analytics counts visits and taps on the contact buttons, and
+   never receives what was typed. */
 (function(){
   var PHONE = "+19165415992";
   var EMAIL = "gbrewer708@gmail.com";
@@ -44,7 +46,10 @@
       return {rec:"Ford Mustang GT / Mach-E", why:"Performance without the premium brand price tag."};
     }
     if(low) return {rec:"Ford Escape / Bronco Sport", why:"Everyday SUVs that are easier on the budget. Grant will confirm what is available."};
-    if(has(u,"Family")) return {rec:"Ford Explorer / Escape", why:"Family ready, with room to grow."};
+    if(has(u,"Family")){
+      if(has(b,"$55k to") || has(b,"$80k")) return {rec:"Ford Explorer / Expedition", why:"Family ready, with the budget for a well-equipped one."};
+      return {rec:"Ford Explorer / Escape", why:"Family ready, with room to grow."};
+    }
     return {rec:"Ford F-150 / Explorer", why:"Grant's two most versatile picks. He will narrow it down by text in minutes."};
   }
   function updateFinder(){
@@ -136,6 +141,27 @@
   })();
 })();
 
+/* Count taps on the contact buttons in Google Analytics, so leads show up
+   next to visits. Only the kind of button and where it sits on the page are
+   sent. The message, the form answers and the phone number are not. */
+(function(){
+  function place(a){
+    if(a.id) return a.id;
+    var el = a.closest ? a.closest("[id], header, footer, nav.sticky, dialog") : null;
+    if(!el) return "page";
+    if(el.id) return el.id;
+    return el.className ? String(el.className).split(" ")[0] : el.tagName.toLowerCase();
+  }
+  document.addEventListener("click", function(ev){
+    if(typeof window.gtag !== "function" || !ev.target.closest) return;
+    var a = ev.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="mailto:"], a[href$=".vcf"]');
+    if(!a) return;
+    var href = a.getAttribute("href");
+    var method = href.indexOf("tel:") === 0 ? "call" : href.indexOf("sms:") === 0 ? "text" : href.indexOf("mailto:") === 0 ? "email" : "save_contact";
+    try{ window.gtag("event", "contact_click", {method: method, placement: place(a)}); }catch(e){}
+  }, true);
+})();
+
 /* Contact hand-off. This page is often opened inside an in-app browser
    (Facebook, Instagram). There a tap on a tel: or sms: link can be dropped by
    the inner frame, so the tap is handed to the top-level window instead. */
@@ -179,6 +205,24 @@
     call: { title: "Call Grant from your phone", intro: "Point your phone camera at this code and it dials Grant for you. Or call the number below.",
             src: "images/call-grant-qr.svg", alt: "QR code that calls Grant at " + NUM, link: "Call from this computer" }
   };
+  /* The text QR code carries the visitor's own message (finder answers, the
+     estimate, the lead form), not a fixed one. The QR library loads only on a
+     computer. If it is missing or the message is too long for a code, the
+     prepared picture with the short greeting is shown instead. */
+  var qrLib = document.createElement("script");
+  qrLib.src = "js/qrcode.js"; qrLib.async = true;
+  document.head.appendChild(qrLib);
+  function textQr(body){
+    try{
+      if(!body || typeof window.qrcode !== "function") return null;
+      window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+      var q = window.qrcode(0, "L");
+      q.addData("SMSTO:+19165415992:" + body, "Byte");
+      q.make();
+      if(q.getModuleCount() > 73) return null;
+      return {src: q.createDataURL(6, 12), size: q.getModuleCount() > 45 ? 240 : 180};
+    }catch(e){ return null; }
+  }
   function copy(text, done){
     function ok(){ status.textContent = done; }
     function manual(){ status.textContent = "Copy did not work here. Select the text and copy it by hand."; }
@@ -194,7 +238,10 @@
     if(!isCall && i > -1){ try{ body = decodeURIComponent(href.slice(i + 5)); }catch(e){ body = ""; } }
     body = body.replace(/\s+$/, "");
     title.textContent = m.title; intro.textContent = m.intro;
-    qr.setAttribute("src", m.src); qr.setAttribute("alt", m.alt);
+    var made = isCall ? null : textQr(body), size = made ? made.size : 180;
+    qr.setAttribute("src", made ? made.src : m.src); qr.setAttribute("alt", m.alt);
+    qr.setAttribute("width", size); qr.setAttribute("height", size);
+    if(!isCall && body && !made) intro.textContent = "Point your phone camera at this code to start a text to Grant, then paste your message. Or text the number below.";
     callLink.textContent = m.link; openWrap.hidden = isCall;
     msg.textContent = body;
     msgWrap.hidden = !body; copyMsg.hidden = !body;
