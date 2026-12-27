@@ -4,13 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-WCEMWTEJC6"></script>
+<!-- Google tag (gtag.js). Not loaded for automated browsers, so bots are not counted as visitors. -->
 <script>
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
+window.ggBot = (function(){
+try {
+var s = window.screen || {}, n = navigator;
+if (n.webdriver) return true;
+if (/bot\b|crawl|spider|headless|lighthouse|pagespeed/i.test(n.userAgent || '')) return true;
+if (s.width === 800 && s.height === 600) return true;
+} catch (e) {}
+return false;
+})();
+if (!window.ggBot) {
+(function(){
+var g = document.createElement('script');
+g.async = true;
+g.src = 'https://www.googletagmanager.com/gtag/js?id=G-WCEMWTEJC6';
+document.head.appendChild(g);
+})();
 gtag('js', new Date());
 gtag('config', 'G-WCEMWTEJC6');
+}
 </script>
 <meta name="robots" content="noindex">
 <title>Page not found | Grant's Guarantee</title>
